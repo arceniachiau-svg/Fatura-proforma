@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Fatura Pró-forma | Cumbanes Auto Paint</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-dark: #0a2b3e;
+            --primary: #1e4a6b;
+            --primary-light: #2c6e9e;
+            --gold: #b8860b;
+            --gold-light: #d4af37;
+            --gray-bg: #f4f7fc;
+            --border-light: #e9ecef;
+            --text-dark: #1e2a3a;
+            --text-muted: #5a6e7c;
+            --danger: #c0392b;
+            --danger-hover: #a82313;
+            --success: #2c7a4d;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            background: #eef2f5;
+            padding: 40px 24px;
+            color: var(--text-dark);
+        }
+
+        .invoice-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .invoice-inner {
+            padding: 32px 40px 40px 40px;
+        }
+
+        /* Header profissional */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 36px;
+            padding-bottom: 24px;
+            border-bottom: 3px solid var(--gold);
+            position: relative;
+        }
+
+        .company-brand {
+            flex: 2;
+        }
+
+        .company-brand h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .company-brand .tagline {
+            font-size: 14px;
+            color: var(--gold);
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .company-details p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .invoice-badge {
+            text-align: right;
+            flex: 1;
+        }
+
+        .invoice-badge h2 {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            border-right: 4px solid var(--gold);
+            padding-right: 20px;
+        }
+
+        .doc-meta {
+            margin-top: 12px;
+        }
+
+        .doc-meta .meta-item {
+            font-size: 13px;
+            margin: 6px 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            align-items: baseline;
+        }
+
+        .doc-meta .meta-item strong {
+            min-width: 60px;
+            color: var(--primary-dark);
+        }
+
+        /* Grid de cliente elegante */
+        .client-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            background: var(--gray-bg);
+            padding: 20px 28px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            border: 1px solid var(--border-light);
+        }
+
+        .client-field {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field-group label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--primary-light);
+        }
+
+        .field-group input, .field-group select {
+            padding: 10px 12px;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .field-group input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.1);
+        }
+
+        /* Botões */
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 1px solid var(--border-light);
+            color: var(--text-dark);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 2px 6px rgba(30, 74, 107, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-light);
+            background: white;
+        }
+
+        .btn-outline:hover {
+            background: #f0f2f5;
+            border-color: var(--gold);
+        }
+
+        /* Tabela premium */
+        .items-table-container {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid var(--border-light);
+            margin-bottom: 30px;
+            background: white;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 700px;
+        }
+
+        .invoice-table th {
+            background: var(--primary-dark);
+            color: white;
+            padding: 16px 12px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .invoice-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+
+        .invoice-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 13px;
+            background: #fefefe;
+            transition: all 0.2s;
+            text-align: inherit;
+            font-family: inherit;
+        }
+
+        .table-input:focus {
+            border-color: var(--gold);
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.1);
+        }
+
+        .qty-input, .price-input {
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .importance-col {
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .actions-cell {
+            text-align: center;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 6px 10px;
+            border-radius: 30px;
+            font-weight: bold;
+        }
+
+        .btn-icon:hover {
+            background: #fef2f0;
+            color: var(--danger-hover);
+        }
+
+        /* Total Section */
+        .total-card {
+            background: var(--gray-bg);
+            border-radius: 20px;
+            padding: 20px 28px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: flex-end;
+            border: 1px solid var(--border-light);
+        }
+
+        .total-details {
+            width: 320px;
+        }
+
+        .total-row-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 12px 0;
+            border-top: 2px solid var(--gold);
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .total-currency {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        /* footer profissional */
+        .footer-note {
+            margin-top: 40px;
+            text-align: center;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-light);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer-note p {
+            margin: 6px 0;
+        }
+
+        .signature-line {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 32px;
+            padding-top: 16px;
+        }
+
+        .sign {
+            font-size: 12px;
+            border-top: 1px dashed var(--border-light);
+            padding-top: 8px;
+            width: 200px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .invoice-wrapper {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .action-bar, .btn-icon, .actions-cell, .delete-th, .btn {
+                display: none !important;
+            }
+            .invoice-table th, .invoice-table td {
+                border: 1px solid #ccc;
+            }
+            .client-grid {
+                background: #f9f9f9;
+                border: 1px solid #ccc;
+            }
+            .table-input {
+                border: none;
+                background: transparent;
+                padding: 0;
+            }
+            .field-group input {
+                border: none;
+                background: transparent;
+                padding: 0;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .invoice-inner {
+                padding: 20px;
+            }
+            .client-grid {
+                grid-template-columns: 1fr;
+            }
+            .header-section {
+                flex-direction: column;
+            }
+            .invoice-badge {
+                text-align: left;
+            }
+            .doc-meta .meta-item {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="invoice-wrapper">
+    <div class="invoice-inner">
+
+        <!-- HEADER PROFISSIONAL -->
+        <div class="header-section">
+            <div class="company-brand">
+                <h1>CUMBANES AUTO PAINT</h1>
+                <div class="tagline">Never Give Up · E.I</div>
+                <div class="company-details">
+                    <p>📍 Beira, Moçambique · Av. Marginal, 245</p>
+                    <p>📞 +258 84 123 4567 · ✉️ comercial@cumbanesautopaint.com</p>
+                    <p>🔧 Especialistas em Pintura & Estética Automóvel Premium</p>
+                </div>
+            </div>
+            <div class="invoice-badge">
+                <h2>FATURA PRÓ-FORMA</h2>
+                <div class="doc-meta">
+                    <div class="meta-item"><strong>DOC Nº:</strong> <input type="text" value="FP-2026-042" style="border:none; background:transparent; font-weight:600; border-bottom:1px solid #ddd; width:140px;"></div>
+                    <div class="meta-item"><strong>DATA EMISSÃO:</strong> <input type="date" id="currentDate" style="border:none; background:transparent; border-bottom:1px solid #ddd; width:140px;"></div>
+                    <div class="meta-item"><strong>VALIDADE:</strong> <span style="font-weight:500;">30 dias úteis</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CLIENTE + INFORMAÇÕES ORGANIZADAS -->
+        <div class="client-grid">
+            <div class="client-field">
+                <div class="field-group">
+                    <label>CLIENTE / RAZÃO SOCIAL</label>
+                    <input type="text" id="clientName" placeholder="Ex: Joaquim Machado, Lda" value="Transportes Beira, Lda">
+                </div>
+                <div class="field-group">
+                    <label>ENDEREÇO COMPLETO</label>
+                    <input type="text" id="clientAddress" placeholder="Rua, nº, bairro" value="Bairro Macuti, Av. das Indústrias, 78">
+                </div>
+            </div>
+            <div class="client-field">
+                <div class="field-group">
+                    <label>CONTACTO / TELEFONE</label>
+                    <input type="text" id="clientPhone" placeholder="+258 82 123 4567" value="+258 84 999 8888">
+                </div>
+                <div class="field-group">
+                    <label>NUIT / CONTRIBUINTE</label>
+                    <input type="text" id="clientNuit" placeholder="123456789" value="4001123456">
+                </div>
+                <div class="field-group">
+                    <label>E-MAIL (opcional)</label>
+                    <input type="email" id="clientEmail" placeholder="cliente@email.com" value="geral@transportesbeira.co.mz">
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA DE AÇÕES -->
+        <div class="action-bar">
+            <button class="btn btn-primary" onclick="addRow()">➕ Adicionar serviço / produto</button>
+            <button class="btn btn-outline" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            <button class="btn btn-outline" onclick="resetToDefault()">⟳ Restaurar exemplo</button>
+        </div>
+
+        <!-- TABELA PRINCIPAL: Design limpo e profissional -->
+        <div class="items-table-container">
+            <table class="invoice-table" id="invoiceTable">
+                <thead>
+                    <tr>
+                        <th style="width: 8%; text-align: center;">QTD</th>
+                        <th style="width: 48%;">DESCRIÇÃO DETALHADA</th>
+                        <th style="width: 17%; text-align: right;">PREÇO UNIT. (MT)</th>
+                        <th style="width: 17%; text-align: right;">IMPORTÂNCIA (MT)</th>
+                        <th style="width: 10%; text-align: center;">AÇÃO</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Linha exemplo 1 -->
+                    <tr>
+                        <td style="text-align: center;"><input type="number" class="table-input qty-input" value="2" step="1" min="0" oninput="calculateRow(this)"></td>
+                        <td><input type="text" class="table-input" value="Pintura completa de viatura (Sedan) - Tinta Metalizada Premium"></td>
+                        <td><input type="number" class="table-input price-input" value="18500.00" step="100" oninput="calculateRow(this)"></td>
+                        <td class="importance-col">37000.00</td>
+                        <td class="actions-cell"><button class="btn-icon" onclick="deleteRow(this)">✕ Remover</button></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: center;"><input type="number" class="table-input qty-input" value="1" step="1" min="0" oninput="calculateRow(this)"></td>
+                        <td><input type="text" class="table-input" value="Polimento e cristalização com garantia 12 meses"></td>
+                        <td><input type="number" class="table-input price-input" value="7500.00" step="100" oninput="calculateRow(this)"></td>
+                        <td class="importance-col">7500.00</td>
+                        <td class="actions-cell"><button class="btn-icon" onclick="deleteRow(this)">✕ Remover</button></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: center;"><input type="number" class="table-input qty-input" value="4" step="1" min="0" oninput="calculateRow(this)"></td>
+                        <td><input type="text" class="table-input" value="Tratamento de ferragens + aplicação de verniz cerâmico (Jantes)"></td>
+                        <td><input type="number" class="table-input price-input" value="1125.00" step="100" oninput="calculateRow(this)"></td>
+                        <td class="importance-col">4500.00</td>
+                        <td class="actions-cell"><button class="btn-icon" onclick="deleteRow(this)">✕ Remover</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ZONA DE TOTAIS COM DESIGN ELEGANTE -->
+        <div class="total-card">
+            <div class="total-details">
+                <div class="total-row-main">
+                    <span>TOTAL GERAL (MZN)</span>
+                    <span><span id="grandTotal">49000.00</span> <span class="total-currency">MT</span></span>
+                </div>
+                <div style="font-size:12px; text-align:right; margin-top:8px; color: #4b6a7c;">*IVA não aplicado – Regime de isenção conforme legislação</div>
+            </div>
+        </div>
+
+        <!-- INFORMAÇÕES ADICIONAIS E OBSERVAÇÕES -->
+        <div style="margin-top: 28px; background: #fefef5; border-left: 4px solid var(--gold); padding: 16px 20px; border-radius: 16px;">
+            <p style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">📋 OBSERVAÇÕES IMPORTANTES</p>
+            <p style="font-size: 12px; color: #4a5b6a;">✓ Esta fatura pró-forma tem validade de 30 dias após a emissão. ✓ Os valores incluem mão de obra especializada e materiais de alta qualidade. ✓ Para serviços personalizados, contacte a nossa equipa técnica. ✓ "Never Give Up" – qualidade e confiança no acabamento.</p>
+        </div>
+
+        <!-- RODAPÉ COM ASSINATURAS -->
+        <div class="footer-note">
+            <p style="font-weight:500;">Cumbanes Auto Paint Never Give Up E.I – Compromisso com a excelência automóvel</p>
+            <p>Beira, Moçambique | NUIT: 123456789 | Registo Comercial nº 2026/001</p>
+            <div class="signature-line">
+                <div class="sign">Cliente / Visto</div>
+                <div class="sign">Cumbanes Auto Paint</div>
+            </div>
+            <p style="margin-top: 20px;"><small>Documento gerado eletronicamente – dispensada assinatura autógrafa conforme regulamento.</small></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Inicializar data atual
+    const dateInput = document.getElementById('currentDate');
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+    }
+
+    // Função para calcular cada linha
+    function calculateRow(element) {
+        const row = element.closest('tr');
+        if (!row) return;
+        
+        const qtyElem = row.querySelector('.qty-input');
+        const priceElem = row.querySelector('.price-input');
+        const importanceSpan = row.querySelector('.importance-col');
+        
+        let qty = parseFloat(qtyElem?.value) || 0;
+        let price = parseFloat(priceElem?.value) || 0;
+        if (qty < 0) qty = 0;
+        if (price < 0) price = 0;
+        if (qtyElem) qtyElem.value = qty;
+        if (priceElem) priceElem.value = price.toFixed(2);
+        
+        const importance = qty * price;
+        if (importanceSpan) importanceSpan.innerText = importance.toFixed(2);
+        
+        calculateTotal();
+    }
+
+    // Calcul
